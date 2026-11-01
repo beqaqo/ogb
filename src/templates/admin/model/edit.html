@@ -1,0 +1,24 @@
+{% extends 'admin/master.html' %}
+{% import 'admin/lib.html' as lib with context %}
+{% from 'admin/lib.html' import extra with context %} {# backward compatible #}
+
+{% block head %}
+    {{ super() }}
+    {{ lib.form_css() }}
+{% endblock %}
+
+{% block body %}
+    {% block edit_form %}
+        <div class="p-4">
+            {% call lib.form_tag(action=action) %}
+                {{ lib.render_form_fields(form, form_opts=form_opts) }}
+                {{ lib.render_form_buttons(return_url, None, False) }}
+            {% endcall %}
+        </div>
+    {% endblock %}
+{% endblock %}
+
+{% block tail %}
+    {{ super() }}
+    {{ lib.form_js() }}
+{% endblock %}

@@ -1,0 +1,15 @@
+{% extends 'admin/model/edit.html' %}
+
+{% block body %}
+    {% block create_form %}
+        <div class="p-4">
+            <form method="POST" role="form" class="admin-form">
+                <input class="form-control mb-2" name="name" id="name" placeholder="როლის სახელი" value="{{ model.name }}"
+                       required>
+
+                {% include 'admin/role/_permissions_table.html' %}
+                {{ lib.render_form_buttons(return_url, None, False) }}
+            </form>
+        </div>
+    {% endblock %}
+{% endblock %}

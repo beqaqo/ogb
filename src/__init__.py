@@ -5,9 +5,9 @@ from werkzeug import serving
 from src.config import Config
 from src.ext import db, login_manager, ckeditor, migrate
 from src.commands import initialize_db, populate_db, import_xml
-from src.models import User, Book, Paragraph, Word
+from src.models import User, Book, Paragraph, Word, Role
 from src.views import main_bp, auth_bp
-from src.admin_views import admin, BookView, ParagraphView, WordView, UserView
+from src.admin_views import admin, BookView, ParagraphView, WordView, UserView, RoleView
 from src.utils import load_svg, is_punctuation_token
 
 COMMANDS = [
@@ -50,8 +50,9 @@ def initialize_extensions(app):
     admin.init_app(app)
     admin.add_view(BookView(Book, db.session, name="წიგნი"))
     admin.add_view(ParagraphView(Paragraph, db.session, name="მუხლი"))
-    admin.add_view(WordView(Word, db.session, name='სიტყვა'))
+    admin.add_view(WordView(Word, db.session, name="სიტყვა"))
     admin.add_view(UserView(User, db.session, name="მომხმარებელი"))
+    admin.add_view(RoleView(Role, db.session, name="როლი"))
 
     # Flask-Login
     login_manager.init_app(app)

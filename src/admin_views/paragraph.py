@@ -12,8 +12,6 @@ class InlineNote(InlineFormAdmin):
     form_excluded_columns = ('date_created', 'date_modified')
 
 class ParagraphView(SecureModelView):
-    can_delete = True
-
     column_list = ("book", "chapter_number", "index", "text", "greek_text")
     column_searchable_list = ("text", "greek_text")
 

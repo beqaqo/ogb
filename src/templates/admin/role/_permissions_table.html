@@ -1,0 +1,34 @@
+<table class="table table-bordered">
+    <thead>
+        <tr class="text-center text-secondary">
+            <th class="col-2"></th>
+            <th>View</th>
+            <th>Create</th>
+            <th>Edit</th>
+            <th>Delete</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for view in admin_view.admin._views[1:] if view.is_visible() %}
+        <tr>
+            <td>{{ view.name }}</td>
+            <td class="text-center">
+                <input type="checkbox" name="{{ view.endpoint }}-view"
+                    {% if model and model.can_view(view.endpoint) %} checked {% endif %}>
+            </td>
+            <td class="text-center">
+                <input type="checkbox" name="{{ view.endpoint }}-create"
+                    {% if model and model.can_create(view.endpoint) %} checked {% endif %}>
+            </td>
+            <td class="text-center">
+                <input type="checkbox" name="{{ view.endpoint }}-edit"
+                    {% if model and model.can_edit(view.endpoint) %} checked {% endif %}>
+            </td>
+            <td class="text-center">
+                <input type="checkbox" name="{{ view.endpoint}}-delete"
+                    {% if model and model.can_delete(view.endpoint) %} checked {% endif %}>
+            </td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>

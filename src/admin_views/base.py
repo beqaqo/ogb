@@ -9,15 +9,31 @@ from src.models.word import Word
 
 class SecureModelView(ModelView):
     def is_accessible(self):
-        return current_user.is_authenticated
+        return current_user.is_authenticated and current_user.role.can_view(self.endpoint)
 
     def inaccessible_callback(self, name, **kwargs):
         return redirect(url_for('auth.login', next=request.url))
 
-        if not self.is_accessible():
+    @property
+    def can_create(self):
+        default = super().can_create
+        if default != False and not current_user.role.can_create(self.endpoint):
             return False
-        return None
+        return default
 
+    @property
+    def can_edit(self):
+        default = super().can_edit
+        if default != False and not current_user.role.can_edit(self.endpoint):
+            return False
+        return default
+
+    @property
+    def can_delete(self):
+        default = super().can_delete
+        if default != False and not current_user.role.can_delete(self.endpoint):
+            return False
+        return default
 
 class SecureIndexView(AdminIndexView):
     def is_accessible(self):
@@ -25,10 +41,6 @@ class SecureIndexView(AdminIndexView):
 
     def inaccessible_callback(self, name, **kwargs):
         return redirect(url_for('auth.login', next=request.url))
-
-        if not self.is_accessible():
-            return False
-        return None
 
     @expose('/')
     def index(self):

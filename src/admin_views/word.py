@@ -3,8 +3,6 @@ from datetime import datetime
 from src.admin_views.base import SecureModelView
 
 class WordView(SecureModelView):
-    can_delete = True
-
     edit_modal = True
 
     column_list = ("paragraph", "text", "position")
