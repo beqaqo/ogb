@@ -8,7 +8,7 @@ from src.admin_views.base import SecureModelView
 class UserView(SecureModelView):
     column_list = ("username", "role")
 
-    form_columns = ("username", "new_password", "role")
+    form_columns = ("username", "new_password", "role", "books")
     form_extra_fields = {"new_password": PasswordField("New Password")}
 
     def on_model_change(self, form, model, is_created):

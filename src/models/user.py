@@ -1,4 +1,4 @@
-from flask_login import UserMixin
+from flask_login import UserMixin, current_user
 from werkzeug.security import generate_password_hash, check_password_hash
 
 from src.ext import db
@@ -11,6 +11,8 @@ class User(BaseModel, UserMixin):
     id = db.Column(db.Integer, primary_key=True)
     username = db.Column(db.String(32), nullable=False)
     _password = db.Column(db.String(255), nullable=False)
+
+    books = db.relationship("Book", back_populates='users', secondary='books_users')
 
     role_id = db.Column(db.Integer, db.ForeignKey('roles.id'))
     role = db.relationship("Role")
@@ -26,5 +28,12 @@ class User(BaseModel, UserMixin):
 
     def check_password(self, password):
         return check_password_hash(self.password, password)
+
+    def can_access_book(self, book_id):
+        print('book_id', book_id)
+        if current_user.role.can_create('role'):
+            return True
+
+        return any(book.id == int(book_id) for book in self.books)
 
     password = db.synonym('_password', descriptor=property(_get_password, _set_password))

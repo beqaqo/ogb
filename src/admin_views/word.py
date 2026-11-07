@@ -1,6 +1,9 @@
 from datetime import datetime
 
+from flask_login import current_user
+
 from src.admin_views.base import SecureModelView
+from src.models import User, Book, Paragraph, Word
 
 class WordView(SecureModelView):
     edit_modal = True
@@ -30,3 +33,21 @@ class WordView(SecureModelView):
         'armenian_text': 'სომხური თარგმანი',
         'english_text': 'ინგლისური თარგმანი',
     }
+
+    def _apply_user_filter(self, query):
+        if current_user.role.can_create('role'):
+            return query
+
+        return query.filter(
+            Word.paragraph.has(
+                Paragraph.book.has(
+                    Book.users.any(User.id == current_user.id)
+                )
+            )
+        )
+
+    def get_query(self):
+        return self._apply_user_filter(super().get_query())
+
+    def get_count_query(self):
+        return self._apply_user_filter(super().get_count_query())

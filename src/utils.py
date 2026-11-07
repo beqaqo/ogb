@@ -5,6 +5,8 @@ import re
 
 from src import Config
 
+#default_punctuation.append('−') #TODO: add this leeter to correct long dash problem
+
 def remove_punctuation(text, punctuation=None):
     if punctuation is None:
         translation_table = str.maketrans('', '', default_punctuation)

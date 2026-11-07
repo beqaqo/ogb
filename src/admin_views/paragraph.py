@@ -1,10 +1,11 @@
 from datetime import datetime
 
+from flask_login import current_user
 from flask_admin.model import InlineFormAdmin
 from wtforms.fields import StringField
 
 from src.admin_views.base import SecureModelView
-from src.models import Note, Word
+from src.models import Note, Word, Paragraph, User, Book
 
 from src.utils import remove_punctuation, remove_trailing_spaces
 
@@ -52,3 +53,19 @@ class ParagraphView(SecureModelView):
                     new_word.grammar = similar_word.grammar
 
                 model.words.append(new_word)
+
+    def _apply_user_filter(self, query):
+        if current_user.role.can_create('role'):
+            return query
+
+        return query.filter(
+            Paragraph.book.has(
+                Book.users.any(User.id == current_user.id)
+            )
+        )
+
+    def get_query(self):
+        return self._apply_user_filter(super().get_query())
+
+    def get_count_query(self):
+        return self._apply_user_filter(super().get_count_query())
