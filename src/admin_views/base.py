@@ -46,11 +46,11 @@ class SecureIndexView(AdminIndexView):
     def index(self):
         untagged_words = Word.query.filter(
             or_(
-                Word.lemma == None,
-                Word.grammar == None,
-                Word.greek_text == None,
-                Word.english_text == None,
-                Word.armenian_text == None
+                Word.lemma.in_([None, ""]),
+                Word.grammar.in_([None, ""]),
+                Word.greek_text.in_([None, ""]),
+                Word.english_text.in_([None, ""]),
+                Word.armenian_text.in_([None, ""])
             )
         ).limit(20).all()
 

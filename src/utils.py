@@ -4,8 +4,7 @@ from os import path
 import re
 
 from src import Config
-
-#default_punctuation.append('−') #TODO: add this leeter to correct long dash problem
+from src.models import Word
 
 def remove_punctuation(text, punctuation=None):
     if punctuation is None:
@@ -30,7 +29,7 @@ def is_punctuation_token(text):
     if not text:
         return True
 
-    return all(unicodedata.category(ch).startswith("P") for ch in text)
+    return all(unicodedata.category(ch).startswith("P") or ch == "−" for ch in text)
 
 def load_svg(name, width=None, height=None, css_class=None):
     if '..' in name or name.startswith('/'):
@@ -71,3 +70,35 @@ def make_word_matcher(q_word, q_lemma, q_translation, q_grammar):
         )
 
     return match
+
+def populate_words(paragraph, cache=None):
+    cache = {} if cache is None else cache
+    paragraph.words.clear()
+
+    for idx, raw_word in enumerate(paragraph.text.split()):
+        clean_word = remove_trailing_spaces(remove_punctuation(raw_word))
+        new_word = Word(position=idx, text=clean_word)
+
+        if clean_word not in cache:
+            cache[clean_word] = (
+                Word.query.filter(
+                    Word.text == clean_word,
+                    Word.greek_text != None,
+                    Word.english_text != None,
+                    Word.armenian_text != None,
+                    Word.lemma != None,
+                    Word.grammar != None,
+                )
+                .order_by(Word.id.desc())
+                .first()
+            )
+
+        similar_word = cache[clean_word]
+        if similar_word:
+            new_word.greek_text = similar_word.greek_text
+            new_word.english_text = similar_word.english_text
+            new_word.armenian_text = similar_word.armenian_text
+            new_word.lemma = similar_word.lemma
+            new_word.grammar = similar_word.grammar
+
+        paragraph.words.append(new_word)

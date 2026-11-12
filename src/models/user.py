@@ -30,7 +30,6 @@ class User(BaseModel, UserMixin):
         return check_password_hash(self.password, password)
 
     def can_access_book(self, book_id):
-        print('book_id', book_id)
         if current_user.role.can_create('role'):
             return True
 

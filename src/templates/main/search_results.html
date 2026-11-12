@@ -105,7 +105,6 @@
                         </div>
                     </div>
                 </div>
-                {{ offcanvas_word(paragraph) }}
                 {% endfor %}
             </div>
             {% elif results is not none %}
@@ -116,6 +115,7 @@
         </main>
     </div>
 </div>
+{{ offcanvas_word() }}
 {% endblock %}
 
 {% block script %}

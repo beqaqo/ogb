@@ -5,7 +5,7 @@ from xml.dom import minidom
 from openpyxl import Workbook
 from openpyxl.styles import Font
 
-from flask import Blueprint, render_template, request, send_file
+from flask import Blueprint, render_template, request, send_file, abort
 from flask_login import current_user
 from sqlalchemy import or_
 
@@ -266,6 +266,9 @@ def tagger(word_id):
         return "Unauthorized", 401
 
     word = Word.query.get(word_id)
+    if not current_user.can_access_book(word.paragraph.book_id):
+        return "unauthorized", 401
+
     if request.method == "GET":
         similar_word = (
             Word.query.filter(

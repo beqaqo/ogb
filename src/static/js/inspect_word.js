@@ -1,6 +1,5 @@
 const drawerEl = document.getElementById("wordDetailsDrawer")
 const drawer = bootstrap.Offcanvas.getOrCreateInstance(drawerEl)
-const detailsBar = document.getElementsByClassName("word-details")[0] // TODO: should remove this
 
 const selectedWord = document.getElementById("selectedWord")
 const lemmaInput = document.getElementById("lemma")
@@ -9,6 +8,9 @@ const greekInput = document.getElementById("greekText")
 const armenianInput = document.getElementById("armenianText")
 const englishInput = document.getElementById("georgianText")
 const words = document.getElementsByClassName("paragraph-word")
+
+const fields = [lemmaInput, grammarInput, greekInput, armenianInput, englishInput]
+const editActions = document.getElementById("editActions") // null for anonymous users
 
 let currentlySelectedId = null;
 let activeTooltip = null;
@@ -34,6 +36,13 @@ for (let word of words) {
         armenianInput.value = word.dataset.armenian;
         englishInput.value = word.dataset.english;
         currentlySelectedId = word.dataset.id;
+
+        const editable = word.dataset.editable === "1";
+        fields.forEach(f => {
+            f.disabled = !editable;
+            f.readOnly = !editable;
+        });
+        editActions?.classList.toggle("d-none", !editable);
 
         drawer.show();
     });
