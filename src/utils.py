@@ -8,12 +8,10 @@ from src.models import Word
 
 def remove_punctuation(text, punctuation=None):
     if punctuation is None:
-        translation_table = str.maketrans('', '', default_punctuation)
-    else:
-        translation_table = str.maketrans('', '', punctuation)
+        punctuation = default_punctuation
 
-    unpunctuated_text = text.translate(translation_table)
-    return unpunctuated_text
+    translation_table = str.maketrans('', '', punctuation.replace('-', ''))
+    return text.translate(translation_table)
 
 def remove_trailing_spaces(text):
     while '  ' in text:

@@ -1,7 +1,7 @@
 """added role_permissions column to the role table
 
 Revision ID: 0abe14ef68bb
-Revises: 9ab667f1d4b1
+Revises: b62ee3da8db9
 Create Date: 2026-10-31 00:04:46.806135
 
 """
@@ -11,7 +11,7 @@ import sqlalchemy as sa
 
 # revision identifiers, used by Alembic.
 revision = '0abe14ef68bb'
-down_revision = '9ab667f1d4b1'
+down_revision = 'b62ee3da8db9'
 branch_labels = None
 depends_on = None
 

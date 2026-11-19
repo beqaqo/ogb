@@ -42,6 +42,21 @@
                             <input id="q_translation" class="form-control-custom" type="search" name="q_translation"
                                 value="{{ request.args.get('q_translation', '') }}" placeholder="თარგმანებით ძიება" />
                         </div>
+
+                        {% set match_mode = request.args.get('match', 'similar') %}
+                        <div class="mb-3">
+                            <div class="match-toggle" role="radiogroup" aria-label="ძიების რეჟიმი">
+                                <input type="radio" class="btn-check" name="match" id="match_similar"
+                                       value="similar" autocomplete="off"
+                                       {% if match_mode != 'exact' %}checked{% endif %}>
+                                <label class="match-toggle-label" for="match_similar">მსგავსი</label>
+
+                                <input type="radio" class="btn-check" name="match" id="match_exact"
+                                       value="exact" autocomplete="off"
+                                       {% if match_mode == 'exact' %}checked{% endif %}>
+                                <label class="match-toggle-label" for="match_exact">ზუსტი</label>
+                            </div>
+                        </div>
                         <button class="btn btn-primary-custom w-100" type="submit">ძიება</button>
                     </form>
                 </div>

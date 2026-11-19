@@ -4,10 +4,13 @@ from xml.etree.ElementTree import Element, SubElement, tostring
 from xml.dom import minidom
 from openpyxl import Workbook
 from openpyxl.styles import Font
+import re
 
 from flask import Blueprint, render_template, request, send_file, abort
 from flask_login import current_user
-from sqlalchemy import or_
+from sqlalchemy import or_, and_, func
+from sqlalchemy.orm import selectinload
+
 
 from src.models import Book, Paragraph, Word
 from src.utils import make_word_matcher
@@ -19,8 +22,11 @@ def index():
     books = Book.query.all()
     return render_template("main/index.html", books=books)
 
-from sqlalchemy import and_
-from sqlalchemy.orm import selectinload
+def text_filter(column, value, exact):
+    if exact:
+        return func.lower(column) == value.lower()
+    return column.ilike(f"%{value}%")
+
 
 def build_search_query(args):
     q_book = args.get('q_book')
@@ -28,9 +34,10 @@ def build_search_query(args):
     q_lemma = args.get('q_lemma', '').strip()
     q_translation = args.get('q_translation', '').strip()
     q_grammar = args.get('q_grammar', '').strip()
+    exact = args.get('match') == 'exact'
 
     if not any([q_word, q_lemma, q_translation, q_grammar]):
-        return None, q_word, q_lemma, q_translation, q_grammar
+        return None, q_word, q_lemma, q_translation, q_grammar, exact
 
     query = Paragraph.query
 
@@ -38,37 +45,45 @@ def build_search_query(args):
         query = query.filter(Paragraph.book.has(Book.title == q_book))
 
     if q_word:
-        query = query.filter(
-            or_(
-                Paragraph.text.ilike(f"%{q_word}%"),
-                Paragraph.greek_text.ilike(f"%{q_word}%"),
+        if exact:
+            query = query.filter(
+                Paragraph.words.any(func.lower(Word.text) == q_word)
             )
-        )
+        else:
+            query = query.filter(
+                or_(
+                    Paragraph.text.ilike(f"%{q_word}%"),
+                    Paragraph.greek_text.ilike(f"%{q_word}%"),
+                )
+            )
 
     word_conditions = []
     if q_translation:
-        pattern = f"%{q_translation}%"
         word_conditions.append(
             or_(
-                Word.greek_text.ilike(pattern),
-                Word.armenian_text.ilike(pattern),
-                Word.english_text.ilike(pattern),
+                text_filter(Word.greek_text, q_translation, exact),
+                text_filter(Word.armenian_text, q_translation, exact),
+                text_filter(Word.english_text, q_translation, exact),
             )
         )
     if q_lemma:
-        word_conditions.append(Word.lemma.ilike(f"%{q_lemma}%"))
+        word_conditions.append(text_filter(Word.lemma, q_lemma, exact))
     if q_grammar:
-        word_conditions.append(Word.grammar.ilike(f"{q_grammar}%"))
+        word_conditions.append(
+            Word.grammar == q_grammar if exact
+            else Word.grammar.ilike(f"{q_grammar}%")
+        )
 
     if word_conditions:
         query = query.filter(Paragraph.words.any(and_(*word_conditions)))
 
     results = query.options(selectinload(Paragraph.words)).all()
-    return results, q_word, q_lemma, q_translation, q_grammar
+    return results, q_word, q_lemma, q_translation, q_grammar, exact
+
 
 @main_bp.route('/search')
 def search():
-    results, q_word, q_lemma, q_translation, q_grammar = build_search_query(request.args)
+    results, q_word, q_lemma, q_translation, q_grammar, exact = build_search_query(request.args)
 
     books = Book.query.all()
 
@@ -85,6 +100,7 @@ def search():
         books=books,
         grammar_list=grammar_list,
         word_match=make_word_matcher(q_word, q_lemma, q_translation, q_grammar),
+        exact=exact
     )
 
 
