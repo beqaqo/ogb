@@ -6,14 +6,15 @@ from openpyxl import Workbook
 from openpyxl.styles import Font
 import re
 
-from flask import Blueprint, render_template, request, send_file, abort
+from flask import Blueprint, render_template, request, send_file, abort, jsonify
 from flask_login import current_user
-from sqlalchemy import or_, and_, func
+from sqlalchemy import or_, and_, func, case, literal_column
 from sqlalchemy.orm import selectinload
 
 
 from src.models import Book, Paragraph, Word
 from src.utils import make_word_matcher
+from src.ext import db
 
 main_bp = Blueprint('main', __name__)
 
@@ -282,34 +283,46 @@ def tagger(word_id):
         return "Unauthorized", 401
 
     word = Word.query.get(word_id)
+    if word is None:
+        return "Word not found", 404
+
     if not current_user.can_access_book(word.paragraph.book_id):
         return "unauthorized", 401
 
     if request.method == "GET":
-        similar_word = (
-            Word.query.filter(
-                or_(Word.text == word.text, Word.lemma == word.lemma),
-                Word.greek_text != None,
-                Word.english_text != None,
-                Word.armenian_text != None,
-                Word.lemma != None,
-                Word.grammar != None,
-            )
-            .order_by(Word.id.desc())
-            .first()
-        )
-
-        if similar_word is None:
-            return "Similar word not found", 404
-
-        response = {
-            "lemma": similar_word.lemma,
-            "grammar": similar_word.grammar,
-            "english": similar_word.english_text,
-            "armenian": similar_word.armenian_text,
-            "greek": similar_word.greek_text
+        fields = {
+            "lemma": Word.lemma,
+            "grammar": Word.grammar,
+            "greek": Word.greek_text,
+            "armenian": Word.armenian_text,
+            "english": Word.english_text,
         }
-        return response
+        # NULL and "" count as the same value when grouping
+        values = [func.coalesce(column, literal_column("''")) for column in fields.values()]
+
+        match = Word.text == word.text
+        if word.lemma:
+            match = or_(match, Word.lemma == word.lemma)
+
+        exact_match = func.max(case((Word.text == word.text, 1), else_=0))
+        usage_count = func.count(Word.id)
+
+        rows = (
+            db.session.query(
+                *(value.label(name) for name, value in zip(fields, values)),
+                usage_count.label("count"),
+            )
+            .filter(
+                Word.id != word.id,
+                match,
+                or_(*(column != "" for column in fields.values())),  # also excludes all-NULL rows
+            )
+            .group_by(*values)
+            .order_by(exact_match.desc(), usage_count.desc(), func.max(Word.id).desc())
+            .limit(5)
+            .all()
+        )
+        return jsonify([dict(row._mapping) for row in rows])
 
     elif request.method == "POST":
         word.lemma = request.json["lemma"] if request.json["lemma"] != "None" else None
@@ -327,6 +340,7 @@ def tagger(word_id):
         )
         word.save()
         return "Success", 200
+
 
     return "Method not allowed", 405
 

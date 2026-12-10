@@ -1,92 +1,110 @@
 {% macro is_active(endpoint) %}
-    {% if request.endpoint == endpoint %}
-        active
-    {% endif %}
+{% if request.endpoint == endpoint %}
+active
+{% endif %}
 {% endmacro %}
 
 {% macro offcanvas_word(paragraph) %}
-    <div class="offcanvas offcanvas-end word-details w-25" tabindex="-1" id="wordDetailsDrawer"
-         aria-labelledby="wordDetailsLabel" data-bs-backdrop="false" data-bs-scroll="true">
+<div class="offcanvas offcanvas-end word-details w-25" tabindex="-1" id="wordDetailsDrawer"
+    aria-labelledby="wordDetailsLabel" data-bs-backdrop="false" data-bs-scroll="true">
 
-        <div class="offcanvas-header align-items-start border-bottom border-primary-muted">
-            <div>
-                <h5 class="offcanvas-title" id="wordDetailsLabel">სიტყვის დეტალები</h5>
-                <span id="selectedWord">სიტყვა</span>
-            </div>
-            <button class="btn px-2 py-1 btn-close-details position-absolute top-0 end-0 mt-3 me-3" id="closeDetailsBtn"
-                    data-bs-dismiss="offcanvas"
-                    aria-label="Close">
-                {{ utils.load_svg("crossmark.svg", 16, 16) | safe }}
-            </button>
+    <div class="offcanvas-header align-items-start border-bottom border-primary-muted">
+        <div>
+            <h5 class="offcanvas-title" id="wordDetailsLabel">სიტყვის დეტალები</h5>
+            <span id="selectedWord">სიტყვა</span>
         </div>
-
-        <div class="offcanvas-body">
-            <label for="lemma" class="text-primary-custom">
-                {{ utils.load_svg("book.svg", 11, 11) | safe }}
-                ლემა
-            </label>
-            <input class="form-control-custom mt-1 mb-3" name="lemma" id="lemma" disabled readonly>
-
-            <label for="grammarTags" class="text-primary-custom">
-                {{ utils.load_svg("tag.svg", 11, 11) | safe }}
-                მორფოლოგიური თეგები
-            </label>
-            <input class="form-control-custom mt-1 mb-3" name="grammarTags" id="grammarTags" disabled readonly>
-
-            <label for="greekText" class="text-primary-custom">
-                {{ utils.load_svg("translate.svg", 11, 11) | safe }}
-                ბერძნული თარგმანი
-            </label>
-            <input class="form-control-custom mt-1 mb-3" name="greekText" id="greekText" disabled readonly>
-
-            <label for="armenianText" class="text-primary-custom">
-                {{ utils.load_svg("translate.svg", 11, 11) | safe }}
-                სომხური თარგმანი
-            </label>
-            <input class="form-control-custom mt-1 mb-3" name="armenianText" id="armenianText" disabled readonly>
-
-            <label for="georgianText" class="text-primary-custom">
-                {{ utils.load_svg("translate.svg", 11, 11) | safe }}
-                ინგლისური თარგმანი
-            </label>
-            <input class="form-control-custom mt-1 mb-3" name="georgianText" id="georgianText" disabled readonly>
-            {% if current_user.is_authenticated %}
-                <div id="editActions" class="d-none">
-                    <button type="button" id="autoFill" name="autoFill" class="btn btn-primary-custom">
-                        შევსება
-                    </button>
-                    <button type="button" id="save" name="save" class="btn btn-primary-custom">
-                        შენახვა
-                    </button>
-                </div>
-            {% endif %}
-        </div>
+        <button class="btn px-2 py-1 btn-close-details position-absolute top-0 end-0 mt-3 me-3" id="closeDetailsBtn"
+            data-bs-dismiss="offcanvas" aria-label="Close">
+            {{ utils.load_svg("crossmark.svg", 16, 16) | safe }}
+        </button>
     </div>
+
+    <div class="offcanvas-body">
+        <label for="lemma" class="text-primary-custom">
+            {{ utils.load_svg("book.svg", 11, 11) | safe }}
+            ლემა
+        </label>
+        <div class="field-picker position-relative mb-3 mt-1">
+            <input id="lemma" class="form-control-custom" type="search" name="lemma" disabled readonly
+                autocomplete="off" />
+            <div id="lemma-options" class="list-group position-absolute w-100 shadow-sm d-none"
+                style="max-height: 260px; overflow-y: auto; z-index: 1050;"></div>
+        </div>
+
+        <label for="grammarTags" class="text-primary-custom">
+            {{ utils.load_svg("tag.svg", 11, 11) | safe }}
+            მორფოლოგიური თეგები
+        </label>
+        <div class="field-picker position-relative mb-3 mt-1">
+            <input class="form-control-custom" name="grammarTags" id="grammarTags" disabled readonly autocomplete="off">
+            <div id="grammar-options" class="list-group position-absolute w-100 shadow-sm d-none"
+                style="max-height: 260px; overflow-y: auto; z-index: 1050;"></div>
+        </div>
+
+        <label for="greekText" class="text-primary-custom">
+            {{ utils.load_svg("translate.svg", 11, 11) | safe }}
+            ბერძნული თარგმანი
+        </label>
+        <div class="field-picker position-relative mb-3 mt-1">
+            <input class="form-control-custom" name="greekText" id="greekText" disabled readonly autocomplete="off">
+            <div id="greek-options" class="list-group position-absolute w-100 shadow-sm d-none"
+                style="max-height: 260px; overflow-y: auto; z-index: 1050;"></div>
+        </div>
+
+        <label for="armenianText" class="text-primary-custom">
+            {{ utils.load_svg("translate.svg", 11, 11) | safe }}
+            სომხური თარგმანი
+        </label>
+        <div class="field-picker position-relative mb-3 mt-1">
+            <input class="form-control-custom" name="armenianText" id="armenianText" disabled readonly
+                autocomplete="off">
+            <div id="armenian-options" class="list-group position-absolute w-100 shadow-sm d-none"
+                style="max-height: 260px; overflow-y: auto; z-index: 1050;"></div>
+        </div>
+
+        <label for="georgianText" class="text-primary-custom">
+            {{ utils.load_svg("translate.svg", 11, 11) | safe }}
+            ინგლისური თარგმანი
+        </label>
+        <div class="field-picker position-relative mb-3 mt-1">
+            <input class="form-control-custom" name="georgianText" id="georgianText" disabled readonly
+                autocomplete="off">
+            <div id="english-options" class="list-group position-absolute w-100 shadow-sm d-none"
+                style="max-height: 260px; overflow-y: auto; z-index: 1050;"></div>
+        </div>
+        {% if current_user.is_authenticated %}
+        <div id="editActions" class="d-none">
+            <button type="button" id="autoFill" name="autoFill" class="btn btn-primary-custom">
+                ვარიანტების ჩვენება
+            </button>
+            <button type="button" id="save" name="save" class="btn btn-primary-custom">
+                შენახვა
+            </button>
+            <div id="suggestions" class="d-flex flex-column gap-2 mt-3" aria-live="polite"></div>
+        </div>
+        {% endif %}
+    </div>
+
+</div>
 {% endmacro %}
 
 {% macro paragraph_words(paragraph, match=none) %}
-    {% set ns = namespace(i=-1) %}
-    {% for word in paragraph.text.split() %}
-        {% if not utils.is_punctuation_token(word) %}
-            {% set ns.i = ns.i + 1 %}
-            {% set w = paragraph.words[ns.i] %}
-            {% set untagged = "is-untagged" if w.is_untagged() and current_user.is_authenticated else "" %}
-            {% set can_edit = current_user.is_authenticated and current_user.can_access_book(paragraph.book_id) %}
-            <span class="paragraph-word {{ untagged }}"
-                  data-id="{{ w.id }}"
-                  data-text="{{ w.text }}"
-                  data-lemma="{{ w.lemma }}"
-                  data-grammar="{{ w.grammar }}"
-                  data-greek="{{ w.greek_text }}"
-                  data-english="{{ w.english_text }}"
-                  data-armenian="{{ w.armenian_text }}"
-                  data-editable="{{ 1 if can_edit else 0 }}"
-                  {% if drawer %}data-bs-toggle="drawer"{% endif %}>
-            {%- if match and match(word, w) %}
-                <mark>{{ word }}</mark>{% else %}{{ word }}{% endif -%}
-        </span>
-        {% else %}
-            <span>{{ word }}</span>
-        {% endif %}
-    {% endfor %}
+{% set ns = namespace(i=-1) %}
+{% for word in paragraph.text.split() %}
+{% if not utils.is_punctuation_token(word) %}
+{% set ns.i = ns.i + 1 %}
+{% set w = paragraph.words[ns.i] %}
+{% set untagged = "is-untagged" if w.is_untagged() and current_user.is_authenticated else "" %}
+{% set can_edit = current_user.is_authenticated and current_user.can_access_book(paragraph.book_id) %}
+<span class="paragraph-word {{ untagged }}" data-id="{{ w.id }}" data-text="{{ w.text }}" data-lemma="{{ w.lemma }}"
+    data-grammar="{{ w.grammar }}" data-greek="{{ w.greek_text }}" data-english="{{ w.english_text }}"
+    data-armenian="{{ w.armenian_text }}" data-editable="{{ 1 if can_edit else 0 }}" {% if drawer
+    %}data-bs-toggle="drawer" {% endif %}>
+    {%- if match and match(word, w) %}
+    <mark>{{ word }}</mark>{% else %}{{ word }}{% endif -%}
+</span>
+{% else %}
+<span>{{ word }}</span>
+{% endif %}
+{% endfor %}
 {% endmacro %}
